@@ -1,0 +1,10 @@
+timestamp,hardware,mode,operation,target_mode,keyspace_size,chain_length,chains_per_table,table_count,batch_size,thread_count,block_size,repetition,generation_time_ms,sort_time_ms,upload_time_ms,lookup_time_ms,kernel_time_ms,end_to_end_time_ms,transfer_time_ms,successful_recoveries,total_targets,success_rate,endpoint_matches,false_alarms,original_key_matches
+2026-11-10T19:45:17,Intel Core Ultra 5 125H laptop,sequential,lookup,random,1048576,256,4096,4,64,,,0,,,,169.474,,,,62,64,0.968750,33149,32917,62
+2026-11-10T19:45:17,Intel Core Ultra 5 125H laptop,sequential,lookup,random,1048576,256,4096,4,64,,,1,,,,168.878,,,,62,64,0.968750,33149,32917,62
+2026-11-10T19:45:17,Intel Core Ultra 5 125H laptop,sequential,lookup,random,1048576,256,4096,4,64,,,2,,,,172.108,,,,62,64,0.968750,33149,32917,62
+2026-11-10T19:45:18,Intel Core Ultra 5 125H laptop,openmp,lookup,random,1048576,256,4096,4,64,1,,0,,,,174.757,,,,62,64,0.968750,33149,32917,62
+2026-11-10T19:45:18,Intel Core Ultra 5 125H laptop,openmp,lookup,random,1048576,256,4096,4,64,1,,1,,,,181.723,,,,62,64,0.968750,33149,32917,62
+2026-11-10T19:45:18,Intel Core Ultra 5 125H laptop,openmp,lookup,random,1048576,256,4096,4,64,1,,2,,,,178.188,,,,62,64,0.968750,33149,32917,62
+2026-11-10T19:45:18,Intel Core Ultra 5 125H laptop,openmp,lookup,random,1048576,256,4096,4,64,8,,0,,,,31.282,,,,62,64,0.968750,33149,32917,62
+2026-11-10T19:45:18,Intel Core Ultra 5 125H laptop,openmp,lookup,random,1048576,256,4096,4,64,8,,1,,,,32.928,,,,62,64,0.968750,33149,32917,62
+2026-11-10T19:45:18,Intel Core Ultra 5 125H laptop,openmp,lookup,random,1048576,256,4096,4,64,8,,2,,,,33.241,,,,62,64,0.968750,33149,32917,62

@@ -1,0 +1,28 @@
+Start testing: Nov 10 19:50 IST
+----------------------------------------------------------
+1/1 Testing: rainbow_tests
+1/1 Test: rainbow_tests
+Command: "/home/nitil/brainfuel/SNU/Sem_5/hpc/project/code/build/rainbow_tests"
+Directory: /home/nitil/brainfuel/SNU/Sem_5/hpc/project/code/build
+"rainbow_tests" start time: Nov 10 19:50 IST
+Output:
+----------------------------------------------------------
+  duplicate endpoint records (adjacent): 5537
+  table 0: 2706 distinct endpoints out of 4096 records
+  table 1: 2709 distinct endpoints out of 4096 records
+  table 2: 2743 distinct endpoints out of 4096 records
+  table 3: 2689 distinct endpoints out of 4096 records
+  random-key recovery: 62/64 (96.88%), verifications=33149, false alarms=32917
+  sequential == OpenMP (1,2,4 threads)
+  CUDA not built; skipping GPU equivalence check
+
+2183 checks, 0 failure(s)
+<end of output>
+Test time =   0.61 sec
+----------------------------------------------------------
+Test Passed.
+"rainbow_tests" end time: Nov 10 19:50 IST
+"rainbow_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 10 19:50 IST

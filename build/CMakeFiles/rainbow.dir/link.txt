@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/rainbow.dir/link.d CMakeFiles/rainbow.dir/src/main.cpp.o -o rainbow  librainbow_core.a /usr/lib/libgomp.so /usr/lib/libpthread.a

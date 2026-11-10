@@ -1,0 +1,26 @@
+timestamp,hardware,mode,operation,target_mode,keyspace_size,chain_length,chains_per_table,table_count,batch_size,thread_count,block_size,repetition,generation_time_ms,sort_time_ms,upload_time_ms,lookup_time_ms,kernel_time_ms,end_to_end_time_ms,transfer_time_ms,successful_recoveries,total_targets,success_rate,endpoint_matches,false_alarms,original_key_matches
+2026-11-10T19:44:49,Intel Core Ultra 5 125H laptop,sequential,lookup,hit,1048576,256,4096,4,256,,,0,,,,677.736,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:50,Intel Core Ultra 5 125H laptop,sequential,lookup,hit,1048576,256,4096,4,256,,,1,,,,669.746,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:50,Intel Core Ultra 5 125H laptop,sequential,lookup,hit,1048576,256,4096,4,256,,,2,,,,672.333,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:51,Intel Core Ultra 5 125H laptop,sequential,lookup,hit,1048576,256,4096,4,256,,,3,,,,679.377,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:52,Intel Core Ultra 5 125H laptop,sequential,lookup,hit,1048576,256,4096,4,256,,,4,,,,667.821,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:53,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,1,,0,,,,699.529,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:54,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,1,,1,,,,676.320,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:54,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,1,,2,,,,673.379,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:55,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,1,,3,,,,682.912,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:56,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,1,,4,,,,673.628,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:56,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,2,,0,,,,364.400,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:57,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,2,,1,,,,357.777,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:57,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,2,,2,,,,364.870,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:58,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,2,,3,,,,368.432,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:58,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,2,,4,,,,365.305,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:58,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,4,,0,,,,202.486,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:59,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,4,,1,,,,193.571,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:59,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,4,,2,,,,199.754,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:59,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,4,,3,,,,211.557,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:59,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,4,,4,,,,192.844,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:44:59,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,8,,0,,,,121.835,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:45:00,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,8,,1,,,,129.621,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:45:00,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,8,,2,,,,129.551,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:45:00,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,8,,3,,,,135.730,,,,256,256,1.000000,133267,131894,256
+2026-11-10T19:45:00,Intel Core Ultra 5 125H laptop,openmp,lookup,hit,1048576,256,4096,4,256,8,,4,,,,130.145,,,,256,256,1.000000,133267,131894,256

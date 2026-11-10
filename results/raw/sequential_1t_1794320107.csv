@@ -1,0 +1,4 @@
+timestamp,hardware,mode,operation,target_mode,keyspace_size,chain_length,chains_per_table,table_count,batch_size,thread_count,block_size,repetition,generation_time_ms,sort_time_ms,upload_time_ms,lookup_time_ms,kernel_time_ms,end_to_end_time_ms,transfer_time_ms,successful_recoveries,total_targets,success_rate,endpoint_matches,false_alarms,original_key_matches
+2026-11-10T19:45:07,Intel Core Ultra 5 125H laptop,sequential,lookup,random,1048576,256,4096,1,256,,,0,,,,176.322,,,,141,256,0.550781,33148,32925,141
+2026-11-10T19:45:07,Intel Core Ultra 5 125H laptop,sequential,lookup,random,1048576,256,4096,1,256,,,1,,,,173.508,,,,141,256,0.550781,33148,32925,141
+2026-11-10T19:45:07,Intel Core Ultra 5 125H laptop,sequential,lookup,random,1048576,256,4096,1,256,,,2,,,,178.874,,,,141,256,0.550781,33148,32925,141

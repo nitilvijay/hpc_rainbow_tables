@@ -1,0 +1,2 @@
+/usr/bin/ar qc librainbow_core.a CMakeFiles/rainbow_core.dir/src/key_generation.cpp.o CMakeFiles/rainbow_core.dir/src/sequential.cpp.o CMakeFiles/rainbow_core.dir/src/lookup.cpp.o CMakeFiles/rainbow_core.dir/src/openmp.cpp.o CMakeFiles/rainbow_core.dir/src/benchmark.cpp.o
+/usr/bin/ranlib librainbow_core.a
