@@ -1,0 +1,1 @@
+timestamp,hardware,mode,operation,target_mode,keyspace_size,chain_length,chains_per_table,table_count,batch_size,thread_count,block_size,repetition,generation_time_ms,sort_time_ms,upload_time_ms,lookup_time_ms,kernel_time_ms,end_to_end_time_ms,transfer_time_ms,successful_recoveries,total_targets,success_rate,endpoint_matches,false_alarms,original_key_matches

@@ -22,10 +22,12 @@ Two questions drive the analysis:
 1. Where does the parallelism come from, and how well does it scale?
 2. Is each phase compute-bound or memory-bound for this configuration?
 
-The study reports measured results for the CPU configurations available on the development
-machine. No CUDA timing is reported because the machine has no NVIDIA GPU and no CUDA toolkit.
-The CUDA source and build instructions are complete and portable, and the report clearly separates
-measured facts from expectations.
+The study reports measured results for an Intel laptop (sequential and OpenMP) and for an NVIDIA
+GeForce RTX 4050 Laptop GPU with its Intel Core i7-13700H host CPU (sequential, OpenMP and CUDA).
+CPU-to-GPU comparisons use only measurements made on the same NVIDIA host. CPU timings on that
+host were unusually variable, so a clean CPU-only baseline and the same-invocation baseline are
+both reported. CUDA toolkit and driver versions were not captured by the benchmark and are not
+invented here.
 
 ## 2. Problem formulation
 
@@ -142,40 +144,61 @@ tested thread counts (16,384 chains and 262,144 tasks are divisible by 1, 2, 4 a
 | Compiler | GCC 16.2.1 |
 | Build | CMake 4.4.5, `-O3` via Release |
 | OpenMP | 5.2 (`-fopenmp`) |
-| CUDA | Not installed; no NVIDIA GPU |
+| CUDA | Not used on this laptop (no NVIDIA GPU) |
 
-### Environment B: NVIDIA host (not available)
+### Environment B: NVIDIA host (measured)
 
-The development machine has no NVIDIA GPU (`nvidia-smi` absent) and no `nvcc`. The CUDA
-implementation is therefore provided but not benchmarked here. The build and run scripts are
-ready for an NVIDIA host:
+| Item | Value |
+|---|---|
+| GPU | NVIDIA GeForce RTX 4050 Laptop GPU (Ada Lovelace, compute capability 8.9) |
+| CPU | Intel Core i7-13700H |
+| Build | Release, `ENABLE_CUDA=ON`; GPU architecture not hardcoded |
+| CUDA toolkit / driver | Not recorded by the benchmark (read from `nvcc --version` / `nvidia-smi` if required) |
+
+The CUDA build used the same CMake project and the same CPU source; only `ENABLE_CUDA=ON` differs:
 
 ```bash
 cmake -S . -B build-cuda -DCMAKE_BUILD_TYPE=Release -DENABLE_CUDA=ON
 cmake --build build-cuda -j
-./scripts/run_cuda_benchmarks.sh build-cuda/rainbow results
+./scripts/run_cuda_benchmarks.sh build-cuda/rainbow results_nvidia
 ```
 
-The same CPU code is compiled on that host by the same script, which satisfies the same-machine
-comparison rule. No CUDA number appears in this report.
+The same CPU implementation is compiled and run on the NVIDIA host, which satisfies the
+same-machine comparison rule. Raw CSVs and figures are in `results_nvidia/`. The report uses the
+latest complete matrix run (`benchmark_4t_1794323920.csv`) plus the dedicated CUDA batch runs
+(`cuda_4t_1794323966.csv`, `cuda_4t_1794323967.csv`, `cuda_4t_1794323967_1.csv`), collected in
+`results_nvidia/curated/`. An earlier CPU-only invocation on the same laptop
+(`benchmark_4t_1794323231.csv`) provides a second, cleaner CPU baseline. CPU timing on this host
+was highly variable; this is discussed in Section 7.5.
+
+The NVIDIA figures can be regenerated from the curated subset with:
+
+```bash
+python3 scripts/plot_results.py \
+  --input results_nvidia/curated/raw \
+  --output results_nvidia/curated/plots
+```
 
 ### Configuration
 
 `N = 2^20`, `T = 256`, `M = 4096`, `L = 4`, batch `B = 256`, seed `0xC0FFEE12`,
-target mode `random` unless stated. Each configuration was run 5 times after one warm-up run;
-generation and lookup were timed separately. Lookup timings exclude table construction in the
-`--operation lookup` experiments and include the complete candidate generation, endpoint search,
-and verification in every measured run. CPU timings use `std::chrono::steady_clock`.
+target mode `random` unless stated. The main matrix was run 5 times after one warm-up run; the
+dedicated NVIDIA batch-size runs used 3 repetitions. Generation and lookup were timed separately.
+Lookup timings exclude table construction in the `--operation lookup` experiments and include the
+complete candidate generation, endpoint search, and verification in every measured run. CPU timings
+use `std::chrono::steady_clock`, GPU kernel timings use CUDA events, and GPU end-to-end timings
+include the host/device transfers.
 
 Starting keys were generated once per table count and exported to `inputs/start_keys.bin`
 (and `inputs/start_keys_L{1,2,4}.bin` for the table-count experiment). The same dataset is reused
-by sequential, OpenMP and (if run) CUDA.
+by sequential, OpenMP and CUDA.
 
 ## 7. Results
 
-All times in milliseconds. Tables 7.1 and 7.2 come from the main 5-repetition matrix; the
-table-count experiment in 7.3 uses 3 repetitions. Values are median and mean with population
-standard deviation.
+All times in milliseconds. Tables 7.1 and 7.2 come from the main 5-repetition matrix on the Intel
+laptop; the table-count experiment in 7.3 uses 3 repetitions. Section 7.5 reports the NVIDIA host
+separately and does not mix its timings with the Intel results. Values are median and mean with
+population standard deviation.
 
 ### 7.1 Table generation (4 tables, 4,194,304 chain steps)
 
@@ -265,21 +288,79 @@ Lookup cost is linear in batch size for both implementations (about 2.64 ms per 
 sequentially), so the fixed per-batch overhead is negligible on the CPU. The small increase in
 speedup at larger batches is consistent with slightly better amortization of loop overhead.
 
-### 7.5 CUDA
+### 7.5 CUDA (NVIDIA GeForce RTX 4050 Laptop GPU)
 
-Not measured. The CUDA implementation consists of:
+Measured on the NVIDIA host with the same dataset and configuration. The CUDA lookup produced
+exactly the same aggregate counts as the CPU implementation: 132,835 endpoint matches, 131,874
+false alarms, 246 successful recoveries out of 256 targets, and 246 recovered keys equal to the
+original key. This is direct evidence that the GPU tables and lookup agree with the reference.
 
-- `generate_kernel`: one thread per chain, 16,384 threads at the default configuration.
-- `lookup_kernel`: one thread per `(target, table, position)` task, 262,144 threads at the default
-  batch.
-- device-side binary search with explicit lower/upper bounds so duplicate endpoints are handled,
-- verification inside the kernel, writing one `TaskResult` per task to a preallocated array,
-- CUDA events for kernel-only time and for end-to-end time including transfers,
-- host-side sorting and a measured one-time upload of the sorted tables to the GPU.
+**Generation and lookup by block size (batch 256):**
 
-`scripts/run_cuda_benchmarks.sh` runs block sizes 128, 256 and 512 and several batch sizes on an
-NVIDIA host. The plotting script writes `results/plots/cuda_kernel_vs_e2e.png`; on this machine
-that figure is a placeholder stating that CUDA was not measured.
+| Block | Gen kernel | Gen end-to-end | Host sort | Table upload | Lookup kernel | Lookup end-to-end | Lookup transfer |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 128 | 0.110 | 0.327 | 4.058 | 0.329 | 2.583 | 3.725 | 1.135 |
+| 256 | 0.127 | 0.390 | 4.171 | 0.263 | 2.585 | 3.770 | 1.186 |
+| 512 | 0.125 | 0.393 | 4.069 | 0.328 | 2.569 | 3.819 | 1.230 |
+
+All values are medians in milliseconds. Lookup rows combine 8 samples (the complete matrix run plus
+the dedicated batch run); generation rows are 5 samples; the one-time upload is a single measured
+value. Block size has no measurable effect: differences are below 3% and within run-to-run noise.
+The GPU kernel is extremely fast (0.11–0.13 ms for 4.19 million chain steps, roughly
+33 billion steps/s at block 256), but the serial host sort (~4.1 ms) is about 86% of the complete
+table-build cost on the GPU path.
+
+**Lookup batch-size scaling (block 256):**
+
+| Batch | Kernel | End-to-end | Transfer | Success |
+|---:|---:|---:|---:|---:|
+| 64 | 0.713 | 1.051 | 0.338 | 62/64 (96.88%) |
+| 256 | 2.585 | 3.770 | 1.186 | 246/256 (96.09%) |
+| 1024 | 9.825 | 12.570 | 2.744 | 991/1024 (96.78%) |
+
+Kernel time scales almost linearly with batch size (4x the batch gives about 3.8x the kernel
+time), which is consistent with the same compute-bound suffix-and-verification work seen on the
+CPU. The end-to-end overhead above the kernel grows from 0.34 ms to 2.74 ms because the result
+array is written back to the host: it is `B x L x T` `TaskResult` values of 16 bytes each, i.e.
+1 MiB at `B = 64`, 4 MiB at `B = 256` and 16 MiB at `B = 1024`. The relative overhead falls from
+about 32% to 22%, but the absolute transfer cost grows with the batch.
+
+**CPU versus CUDA on the same NVIDIA host:**
+
+Two CPU baselines were measured on that host. The clean CPU-only invocation was run without any
+GPU work and is the conservative baseline; its CSV carries the placeholder hardware label
+`NVIDIA <GPU> + <CPU>` but sits in the same `results_nvidia/` directory and used the same dataset
+and parameters. The same-invocation baseline comes from the complete matrix run that also contains
+the CUDA rows. CPU timings on this laptop were highly variable: over
+the two runs, sequential generation ranged from 135.5 to 289.7 ms and sequential lookup from 1678
+to 2672 ms, whereas CUDA kernel times varied by less than 2%. The cause was not isolated (thermal
+throttling, background load or power state are plausible). The CUDA numbers are unaffected by this
+variability.
+
+| Metric | CPU-only seq. | Same-run seq. | Same-run OpenMP 8 | CUDA block 256 |
+|---|---:|---:|---:|---:|
+| Generation (chain only) | 118.71 | 285.26 | 24.50 | 0.390 (e2e) / 0.127 (kernel) |
+| Complete table build (gen + sort + upload) | 120.15 | 288.79 | 26.86 | 4.82 |
+| Lookup, batch 256 | 1311.53 | 2380.47 | 338.12 | 3.77 (e2e) / 2.585 (kernel) |
+
+Corresponding speedups (all same-host; no cross-machine claim):
+
+| Comparison | vs CPU-only seq. | vs same-run seq. | vs same-run OpenMP 8 |
+|---|---:|---:|---:|
+| Generation kernel only | 935x | 2246x | 193x |
+| Generation end-to-end | 304x | 731x | 63x |
+| Complete table build (gen + sort + upload) | 24.9x | 59.9x | 5.6x |
+| Lookup kernel only | 507x | 921x | 131x |
+| Lookup end-to-end | 348x | 631x | 90x |
+
+The kernel-only generation speedup is not the complete table-build speedup: the host sort and the
+upload reduce the complete-build gain to about 25x against sequential and about 5.6x against the
+8-thread CPU. For lookup, the end-to-end gain is about 348x against the conservative sequential
+baseline and about 90x against the 8-thread CPU. The GPU kernel alone is about 507x and 131x faster
+respectively.
+
+![CUDA lookup: kernel versus end-to-end](../results_nvidia/curated/plots/cuda_kernel_vs_e2e.png)
+![NVIDIA host: lookup time](../results_nvidia/curated/plots/lookup_time.png)
 
 ## 8. Performance analysis
 
@@ -352,20 +433,39 @@ benchmark is short enough for frequency and scheduling transients to matter. The
 about the hardware, supported by the consistent pattern in both phases; they were not isolated with
 hardware counters.
 
-### 8.5 CUDA expectation (hypothesis, not measured)
+### 8.5 CUDA analysis
 
-No GPU result is claimed. Qualitatively, the design exposes enough parallelism: 16,384 chains for
-generation and 262,144 tasks for a single 256-target lookup. Each thread still executes a serial
-chain or suffix, so the GPU is exploited through throughput rather than latency. Two effects are
-expected to matter:
+The measured GPU results support the same compute-bound interpretation as the CPU results. The
+generation kernel performs 4.19 million chain steps in 0.11–0.13 ms, about 33 billion steps/s. The
+lookup kernel cost scales linearly with batch size: 0.713 ms at 64 targets, 2.585 ms at 256 and
+9.825 ms at 1024, i.e. roughly 10 microseconds per target with only small deviations. Each GPU
+thread still executes a serial chain or suffix, so the GPU gains throughput from many independent
+threads, not from making an individual chain parallel.
 
-- The lookup kernel writes 262,144 `TaskResult` values (16 bytes each, 4 MiB) back to the host.
-  That transfer and the host-side aggregation can dominate a short kernel, so kernel time and
-  end-to-end time must be reported separately.
-- For small batches the fixed launch and transfer overheads will be visible, and the gap between
-  kernel time and end-to-end time should shrink as the batch grows.
+Two measured effects explain the gap between kernel and end-to-end time:
 
-These are expectations to be tested on an NVIDIA host, not measured facts.
+- The lookup kernel writes one 16-byte `TaskResult` per task back to the host. At batch 256 this is
+  262,144 values (4 MiB); at batch 1024 it is 16 MiB. The measured transfer overhead grows from
+  0.34 ms (1 MiB) to 1.19 ms (4 MiB) to 2.74 ms (16 MiB), an effective writeback rate of roughly
+  3–6 GB/s. This makes end-to-end lookup about 1.2–1.5x the kernel time.
+- The relative cost of the transfer falls as the batch grows (about 32% at batch 64, 31% at 256,
+  22% at 1024), because the kernel grows faster than the fixed launch overhead. The absolute
+  transfer cost still grows with the output size.
+
+Block size (128, 256, 512) has no measurable effect: all differences are below 3% and within noise.
+Each thread performs a long serial 256-step suffix, so the kernel is not occupancy-limited at this
+workload; it is limited by arithmetic throughput and by the number of independent tasks.
+
+The largest CUDA-path inefficiency is not the kernel: the host-side sort takes about 4.1 ms and is
+86% of the complete table-build time (4.82 ms including the 0.39 ms generation transfer and 0.26 ms
+upload). A device-side sort, or sorting the flat record array with Thrust while it is still on the
+GPU, would remove most of that cost. This is the main reason the complete table-build speedup is
+about 25x rather than the roughly 900x seen for the generation kernel alone.
+
+The CUDA lookup's aggregate counts are identical to the CPU lookup (132,835 endpoint matches,
+131,874 false alarms, 246 recoveries, 246 original-key matches), so the GPU implementation is
+functionally consistent with the reference, including duplicate-endpoint handling and
+verification.
 
 ## 9. Limitations
 
@@ -376,35 +476,58 @@ These are expectations to be tested on an NVIDIA host, not measured facts.
 - The small `N` and `T` cause strong endpoint-image collapse and a high false-alarm rate. This is a
   property of the specified toy parameters and an interesting result, but it is not representative
   of large cryptographic rainbow tables.
-- CUDA was not executed because the development machine has no NVIDIA GPU or CUDA toolkit. All
-  GPU timings are unmeasured and no GPU speedup is claimed.
-- CPU results come from one hybrid laptop CPU. The OpenMP scaling is specific to that topology.
-- The sequential and OpenMP table sort is serial. At this size it is about 1% of generation; at
-  larger sizes it would need attention.
+- CUDA was measured on one laptop GPU (NVIDIA GeForce RTX 4050 Laptop). The exact CUDA toolkit,
+  driver and `CMAKE_CUDA_ARCHITECTURES` value were not captured in the CSV, so the GPU result is
+  not a portable performance claim.
+- The Intel OpenMP results are specific to the hybrid 14-core laptop CPU; the efficiency drop at
+  8 threads reflects the P/E core mix and SMT.
+- CPU timings on the NVIDIA host were highly variable: sequential generation ranged from 135.5 to
+  289.7 ms and sequential lookup from 1678 to 2672 ms across two invocations. Speedups are therefore
+  reported against both a clean CPU-only baseline and the same-invocation baseline, as a range.
+- The NVIDIA experiments cover only `L = 4`; the 1/2/4-table success experiment was measured on the
+  Intel laptop.
+- The CUDA lookup writes a 16-byte result per task, so device-to-host transfer is a visible part of
+  end-to-end time (4 MiB at batch 256). A compacted result format would reduce it.
+- The sequential and OpenMP table sort is serial. On the Intel CPU it is about 1% of generation; on
+  the CUDA path the host sort is the dominant table-build cost (about 4.1 ms versus 0.39 ms of GPU
+  generation end-to-end).
 - No MPI implementation is included; the distributed-memory extension is only discussed.
-- Benchmarks are short (tens to hundreds of milliseconds). Standard deviations are small for the
-  reported medians, but frequency scaling and background load can still affect absolute numbers.
+- Benchmarks are short (tens to hundreds of milliseconds). The Intel medians are stable; the NVIDIA
+  CPU timings are not, while the NVIDIA GPU kernel timings are stable to within about 2%.
 
 ## 10. Conclusion
 
-All three implementations use identical mathematics and identical input data. The sequential and
-OpenMP implementations were measured on an Intel Core Ultra 5 125H laptop; sequential and OpenMP
-tables match exactly, every reported key is verified, and the two implementations agree on
-recovery counts.
+All three implementations use identical mathematics and identical input data. Sequential and
+OpenMP were measured on an Intel Core Ultra 5 125H laptop; sequential, OpenMP and CUDA were
+measured on an NVIDIA GeForce RTX 4050 Laptop with an Intel Core i7-13700H. Sequential and OpenMP
+tables match exactly in the tests, the CUDA run produced the same recovery, endpoint-match and
+false-alarm counts as the CPU reference, and every reported key is verified.
 
-Measured facts:
+Measured facts, Intel laptop:
 
 - Generation: 61.2 ms sequential, 12.3 ms with 8 OpenMP threads (5.0x, 62% efficiency).
 - Lookup: 675.1 ms sequential, 130.0 ms with 8 threads (5.2x, 65% efficiency), 246/256 random
   targets recovered.
 - Recovery rises from 55.1% with one table to 96.1% with four tables, closely matching the
   theoretical approximation (55.6% and 96.1%).
-- Both phases are compute-bound at this size; endpoint binary search is cheap because the index is
-  cache-resident. Endpoint false alarms caused by image collapse add substantial verification work.
 
-The CUDA implementation is complete and portable but was not benchmarked. The main lesson is that
-independent chains and independent `(target, table, position)` tasks parallelize well, while the
-transformations inside a single chain remain inherently sequential. On the CPU, OpenMP delivers
-useful speedup but is limited by hybrid-core topology and SMT. A fair GPU comparison requires
-running the sequential CPU code and the CUDA code on the same NVIDIA host, which remains future
-work.
+Measured facts, NVIDIA host (same-host comparison only):
+
+- Generation kernel: 0.127 ms; generation end-to-end 0.390 ms. Complete table build including the
+  serial host sort and upload: 4.82 ms.
+- Lookup kernel: 2.585 ms; lookup end-to-end: 3.77 ms for 256 targets.
+- Complete table build is about 25x faster than the clean sequential CPU baseline and about 5.6x
+  faster than the 8-thread CPU baseline. The host sort, not the kernel, is the limiting factor.
+- Lookup end-to-end is about 348x faster than the clean sequential CPU baseline and about 90x
+  faster than the 8-thread CPU baseline. Kernel-only speedups are about 507x and 131x.
+- CUDA kernel time is stable and scales linearly with batch size; the end-to-end gap is dominated
+  by writing the per-task result array back to the host.
+
+Both phases are compute-bound at this size; endpoint binary search is cheap because the index is
+cache-resident. Endpoint false alarms caused by image collapse add substantial verification work.
+The main lesson is that independent chains and independent `(target, table, position)` tasks
+parallelize well, while the transformations inside a single chain remain inherently sequential. On
+the CPU, OpenMP delivers useful speedup but is limited by hybrid-core topology and SMT. On the GPU,
+the chain work is dramatically faster, but host sorting and result writeback reduce the end-to-end
+gains. No cross-machine performance claim is made: the Intel and NVIDIA numbers are reported
+separately.

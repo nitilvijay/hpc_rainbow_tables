@@ -13,6 +13,10 @@ dataset and lookup/verification rules. Only the execution strategy differs.
 The project is for performance experimentation, not cryptography. The cipher is a deterministic
 non-linear mixing function, the key space is 20 bits, and no real password data is used.
 
+Measured results are kept in `results/` (Intel Core Ultra 5 125H laptop) and `results_nvidia/`
+(NVIDIA GeForce RTX 4050 Laptop + Intel Core i7-13700H). The full write-up is in
+`report/technical_report.md`.
+
 ## Default configuration
 
 | Parameter | Default |

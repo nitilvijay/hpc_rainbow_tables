@@ -54,13 +54,16 @@ Table: sequential 675 ms; OpenMP 8 threads 130 ms (5.2x, 65% efficient).
 
 ## Slide 7 — CUDA, limitations and takeaway (2:35–3:00)
 
-- CUDA source is complete and portable: one thread per chain, one per lookup task, device binary
-  search, verification, kernel and end-to-end timing, measured table upload.
-- **Not benchmarked**: this machine has no NVIDIA GPU and no CUDA toolkit. No GPU number is claimed.
-  Run `scripts/run_cuda_benchmarks.sh` on an NVIDIA host, with the CPU code compiled there for a
-  fair comparison.
-- Takeaway: independent chains and tasks parallelize almost linearly on CPU, while each chain's
-  internal dependency and the endpoint false alarms limit the achievable gain.
+- Measured on an RTX 4050 Laptop GPU + i7-13700H host, with the same CPU code compiled there.
+- Lookup kernel 2.6 ms, end-to-end 3.8 ms, versus 1311 ms sequential (clean run) / 2380 ms
+  (same-run) and 338 ms on 8 OpenMP threads. End-to-end speedup 348–631x vs sequential and ~90x
+  vs 8-thread CPU.
+- Complete table build is 4.8 ms versus 120 ms sequential / 27 ms 8-thread CPU. The serial host
+  sort (4.1 ms) dominates the GPU table build, not the 0.13 ms generation kernel.
+- CUDA reported the same 246/256 recoveries and the same endpoint-match and false-alarm counts as
+  the CPU reference.
+- Takeaway: GPU chain work is dramatically faster, but host sorting and result writeback bound the
+  end-to-end gain; each chain remains internally sequential.
 
 ## Speaker notes
 
@@ -68,6 +71,8 @@ Table: sequential 675 ms; OpenMP 8 threads 130 ms (5.2x, 65% efficient).
   verification rule.
 - Emphasize that sequential and OpenMP tables match exactly (tests) and that no recovered key is
   reported without verifying `E_K(P) = C`.
-- State clearly which numbers are measured and that CUDA is unmeasured.
+- State clearly which numbers are measured. CUDA was measured on the RTX 4050 laptop; the CPU
+  timings on that host were variable, so quote speedup ranges against the clean and same-run CPU
+  baselines. Do not compare CUDA to the Intel OpenMP numbers.
 - If asked about MPI: independent chains fit distributed execution, but input distribution and
   result collection add communication cost; it targets multiple nodes, not a faster single node.
